@@ -3,9 +3,9 @@
 </p>
 
 <p align="center">
-  <a href="https://novaekh.github.io/novaeKH/"><img src="./assets/launch-lab.svg" width="32%" alt="Лаборатория — ML и мини-игры"></a>
-  <a href="https://novaekh.github.io/novaeKH/neon/"><img src="./assets/launch-game.svg" width="32%" alt="Neon Relay — Играть"></a>
-  <a href="https://novaekh.github.io/DataPath/"><img src="./assets/launch-learn.svg" width="32%" alt="DataPath — Начать обучение"></a>
+  <a href="https://novaekh.github.io/novaeKH/"><img src="./assets/launch-lab.svg" width="29%" alt="Лаборатория — ML и мини-игры"></a>
+  <a href="https://novaekh.github.io/novaeKH/neon/"><img src="./assets/launch-game.svg" width="38%" alt="Neon Relay — Играть"></a>
+  <a href="https://novaekh.github.io/DataPath/"><img src="./assets/launch-learn.svg" width="29%" alt="DataPath — Начать обучение"></a>
 </p>
 
 <p align="center">

@@ -1,8 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="340" height="106" viewBox="0 0 340 106">
-<title>Neon Relay · Играть</title>
-<defs><linearGradient id="bg"><stop stop-color="#293479"/><stop offset="1" stop-color="#11112d"/></linearGradient></defs>
-<style>@media(prefers-reduced-motion:no-preference){.shine{animation:shine 6s linear infinite}}@keyframes shine{to{stroke-dashoffset:-100}}</style>
-<rect x="2" y="2" width="336" height="102" rx="17" fill="url(#bg)" stroke="#69ffda" stroke-opacity=".8" stroke-width="3"/>
-<rect class="shine" x="2" y="2" width="336" height="102" rx="17" pathLength="100" stroke-dasharray="7 93" fill="none" stroke="white" stroke-width="3"/>
-<g stroke="#69ffda" fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><circle cx="51" cy="53" r="29" fill="#69ffda" stroke="none"/><path d="M44 39L65 53 44 67Z" fill="#101632" stroke="none"/></g>
-<g font-family="Arial,sans-serif" font-weight="bold"><text x="96" y="49" font-size="35" fill="#ffffff">Neon Relay</text><text x="97" y="80" font-size="23" fill="#69ffda">Играть</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="446" height="106" viewBox="0 0 446 106">
+<title>Neon Relay — играть за кота-курьера</title>
+<defs><linearGradient id="bg"><stop stop-color="#153561"/><stop offset=".42" stop-color="#422565"/><stop offset="1" stop-color="#11112d"/></linearGradient><linearGradient id="edge"><stop stop-color="#70ffef"/><stop offset=".45" stop-color="#ff8fc9"/><stop offset="1" stop-color="#79fff1"/></linearGradient></defs>
+<style>@media(prefers-reduced-motion:no-preference){.shine{animation:shine 6s linear infinite}.cat{animation:bob 2.1s ease-in-out infinite}.tail{animation:wave .4s steps(1) infinite}.scarf{animation:wave .24s steps(1) infinite}.tip{animation:wave .24s steps(1) -.12s infinite}.halo{animation:halo 2.1s ease-in-out infinite}}@keyframes shine{to{stroke-dashoffset:-100}}@keyframes bob{0%,100%{transform:translateY(2px)}50%{transform:translateY(-3px)}}@keyframes wave{50%{transform:translateY(2px)}}@keyframes halo{50%{opacity:.22}}</style>
+<rect x="2" y="2" width="442" height="102" rx="17" fill="url(#bg)" stroke="url(#edge)" stroke-width="3"/>
+<rect class="shine" x="2" y="2" width="442" height="102" rx="17" pathLength="100" stroke-dasharray="7 93" fill="none" stroke="white" stroke-width="3"/>
+<circle class="halo" cx="55" cy="53" r="42" fill="none" stroke="#69ffda" stroke-width="2"/><circle cx="55" cy="53" r="36" fill="#69ffda"/><path d="M47 35L74 53 47 71Z" fill="#101632"/>
+<ellipse cx="166" cy="97" rx="28" ry="3" fill="#151735"/>
+<g transform="translate(166 94) scale(1.73)" shape-rendering="crispEdges"><g class="cat">
+<g class="tail"><path fill="#b6b1de" d="M-25-17h17v6h-17z"/><path fill="#fff4df" d="M-27-23h6v10h-6z"/></g>
+<path fill="#191636" d="M-11-23h22v18h-22z"/><path fill="#5555b0" d="M-8-20H8v13H-8z"/><path fill="#71f8ed" d="M2-19h6v9H2z"/>
+<path fill="#fff4df" d="M-12-7h8v7h-8zM5-7h9v7H5z"/>
+<path fill="#ff3f83" d="M-15-25h27v6h-27z"/><path class="scarf" fill="#ff5b83" d="M-26-26h13v5h-13z"/><path class="tip" fill="#ff916e" d="M-37-29h12v5h-12z"/>
+<path fill="#fff4df" d="M-12-47h6v5h5v5h5v-5h5v-5h6v10h1v14h-29v-14h1z"/>
+<path fill="#fb8ab4" d="M-10-43h3v6h-3zM10-43h3v6h-3z"/><path fill="#b6b1de" d="M-10-25h23v3h-23z"/><path fill="#191636" d="M-5-35h22v10H-5z"/><path fill="#49ffef" d="M0-33h4v6H0zM11-33h3v6h-3z"/><path fill="#6560b4" d="M-15-34h4v9h-4z"/>
+</g></g>
+<g font-family="Arial,sans-serif" font-weight="bold"><text x="213" y="50" font-size="37" fill="#fff">Neon Relay</text><text x="214" y="82" font-size="26" fill="#69ffda">Играть</text></g></svg>
