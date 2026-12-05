@@ -2,44 +2,71 @@
   <img src="./assets/profile-header.svg" alt="Илья Хейчиев — Data Science и машинное обучение" width="100%">
 </p>
 
-Учусь на прикладной математике в НИТУ МИСИС. Строю рекомендательные системы, работаю с текстами и табличными данными. В проектах проверяю, что даёт модель по сравнению с простым решением и как её ошибки влияют на пользователя.
+<p align="center">
+  <a href="mailto:kheichiev.ia@gmail.com"><b>kheichiev.ia@gmail.com</b></a> &nbsp; · &nbsp; <a href="https://t.me/pxv251"><b>Telegram @pxv251</b></a> &nbsp; · &nbsp; <a href="https://novaekh.github.io/DataPath/"><b>Демо DataPath ↗</b></a>
+</p>
 
-## [ML Vault Agent](https://github.com/novaeKH/ml-vault-agent) · локальный RAG для Obsidian
-
-Собрал помощника, который объясняет ML по моим конспектам и помогает решать задачи. Например, в режиме практики он даёт подсказки по шагам. Готовые решения лежат в отдельной коллекции, к которой у этого режима нет доступа.
-
-Для поиска объединил **BM25 и семантический поиск** через Reciprocal Rank Fusion. Индекс в SQLite обновляется при изменении заметок, а Qwen3 генерирует ответы локально через Ollama.
-
-[Как устроен индекс](https://github.com/novaeKH/ml-vault-agent#как-устроен-индекс) · [Оценка поиска по Recall@3 и MRR](https://github.com/novaeKH/ml-vault-agent/blob/main/app/eval_retrieval.py) · [Пример тестовых вопросов](https://github.com/novaeKH/ml-vault-agent/blob/main/docs/retrieval_eval.example.json)
+Учусь на прикладной математике в НИТУ МИСИС. Занимаюсь рекомендательными системами, NLP и моделями для табличных данных. Люблю разбирать, за счёт чего модель выигрывает у простого решения и в каких случаях ей нельзя доверять.
 
 ## Избранные проекты
 
-### [KION](https://github.com/novaeKH/kion-recsys) · рекомендации фильмов и сериалов
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://github.com/novaeKH/ml-vault-agent"><img src="./assets/project-vault.svg" width="100%" alt="ML Vault Agent · RAG и поиск"></a>
+      <p>Локальный помощник по конспектам в Obsidian. Объединил BM25 и поиск по эмбеддингам, подключил Qwen3 через Ollama.</p>
+      <p><b>Режим практики.</b> Агент даёт пошаговые подсказки, но не видит готовых решений. Для проверки поиска реализовал расчёт Recall@3 и MRR.</p>
+      <a href="https://github.com/novaeKH/ml-vault-agent/blob/main/app/index.py">Код поиска</a> &nbsp;·&nbsp; <a href="https://github.com/novaeKH/ml-vault-agent/blob/main/app/eval_retrieval.py">Оценка поиска</a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://github.com/novaeKH/kion-recsys"><img src="./assets/project-kion.svg" width="100%" alt="KION · рекомендательные системы"></a>
+      <p>Построил систему рекомендаций фильмов и сериалов. Объединил подборки ItemKNN, ALS и других моделей, а затем обучил CatBoost выбирать десятку для каждого зрителя.</p>
+      <p><b>+9,0–10,3% к MAP@10</b> по сравнению с рекомендациями по популярности. Прирост сохранился на всех трёх тестовых неделях.</p>
+      <a href="https://github.com/novaeKH/kion-recsys">Репозиторий</a> &nbsp;·&nbsp; <a href="https://github.com/novaeKH/kion-recsys/blob/main/notebooks/08_robustness.ipynb">Эксперименты</a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://github.com/novaeKH/Credit-scoring"><img src="./assets/project-credit.svg" width="100%" alt="Credit Scoring · табличное ML"></a>
+      <p>Оценил риск просрочки по данным Home Credit. Собрал 226 признаков из семи таблиц и проверил, насколько прогнозы совпадают с реальной частотой просрочек.</p>
+      <p><b>ROC-AUC вырос с 0,7683 до 0,7859</b>, когда к данным заявки добавил кредитную историю. В тестовой выборке — 61 503 клиента.</p>
+      <a href="https://github.com/novaeKH/Credit-scoring">Репозиторий</a> &nbsp;·&nbsp; <a href="https://github.com/novaeKH/Credit-scoring/blob/main/src/credit_scoring/experiment.py">Код эксперимента</a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://github.com/novaeKH/banking-intent-classifier"><img src="./assets/project-nlp.svg" width="100%" alt="Banking77 · NLP"></a>
+      <p>Обучил DistilBERT различать 77 тем банковских обращений. Подобрал порог уверенности, чтобы сложные запросы уходили оператору.</p>
+      <p><b>87,4% обращений при точности 94,8%</b> — результат DistilBERT на тесте. Для сравнения, логистическая регрессия с TF-IDF обработала 66% при точности 96%.</p>
+      <a href="https://github.com/novaeKH/banking-intent-classifier">Репозиторий</a> &nbsp;·&nbsp; <a href="https://github.com/novaeKH/banking-intent-classifier/blob/main/reports/evaluation/error_review.csv">Разбор 60 ошибок</a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://github.com/novaeKH/StoryWeaver"><img src="./assets/project-story.svg" width="100%" alt="StoryWeaver · глубокое обучение"></a>
+      <p>Написал на PyTorch и обучил с нуля Transformer для детских рассказов на английском. Пользователь задаёт сюжет и слова, которые нужно включить в текст.</p>
+      <p><b>126 млн параметров.</b> Сравнил две версии на одинаковых заданиях и проверил, как модель удерживает сюжет и роли героев.</p>
+      <a href="https://github.com/novaeKH/StoryWeaver/blob/main/scripts/train.py">Код обучения</a> &nbsp;·&nbsp; <a href="https://github.com/novaeKH/StoryWeaver/blob/main/assets/storyweaver_ui.png">Пример рассказа</a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://github.com/novaeKH/bank-marketing-prioritization"><img src="./assets/project-marketing.svg" width="100%" alt="Bank Marketing · бизнес-аналитика"></a>
+      <p>Кому позвонить, если банк может связаться только с 10% клиентов? Обучил логистическую регрессию на данных, доступных до звонка.</p>
+      <p><b>484 из 824</b> выбранных клиентов открыли вклад в тестовом периоде. При случайном выборе ожидалось около 254.</p>
+      <a href="https://github.com/novaeKH/bank-marketing-prioritization">Репозиторий</a> &nbsp;·&nbsp; <a href="https://github.com/novaeKH/bank-marketing-prioritization/blob/main/notebooks/01_bank_marketing_prioritization.ipynb">Ноутбук</a>
+    </td>
+  </tr>
+</table>
 
-Собрал кандидатов из нескольких источников, включая ItemKNN и ALS, и обучил CatBoost ранжировать их для каждого зрителя. Проверил рекомендации по просмотрам за следующую неделю у 106 819 пользователей. **MAP@10 вырос на 10,3%** по сравнению с топом популярных фильмов и сериалов за последние 7 дней (0,1456 против 0,1319).
+## Инструменты и методы
 
-### [Credit Scoring](https://github.com/novaeKH/Credit-scoring) · кредитный риск
+| Направление | С чем работаю |
+| :--- | :--- |
+| **Анализ данных** | Python, SQL, PostgreSQL, pandas, NumPy, SciPy, Matplotlib |
+| **Моделирование** | scikit-learn, CatBoost, LightGBM, PyTorch, Hugging Face Transformers |
+| **Оценка качества** | Временные и групповые разбиения, кросс-валидация, калибровка, подбор порогов, анализ ошибок |
+| **Разработка** | Git, Linux, FastAPI, SQLite, Redis, Docker Compose |
 
-Проверил, насколько кредитная история помогает предсказать трудности с платежами. Собрал 226 признаков из семи таблиц Home Credit и отдельно проверил калибровку вероятностей. На отложенной выборке **ROC-AUC CatBoost вырос с 0,7683 до 0,7859** при добавлении истории к данным заявки.
+## Другие работы
 
-### [Banking77](https://github.com/novaeKH/banking-intent-classifier) · классификация обращений
-
-Сравнил TF-IDF и DistilBERT на 77 темах и подобрал порог, ниже которого запрос уходит оператору. На тесте DistilBERT самостоятельно классифицировал **87,4% обращений с точностью 94,8%**. При том же подходе TF-IDF покрыл 66,0% обращений с точностью 96,0%.
-
-### [StoryWeaver](https://github.com/novaeKH/StoryWeaver) · языковая модель с нуля
-
-Реализовал на PyTorch **Transformer на 126 млн параметров** и обучил его писать короткие рассказы на английском. Обучил собственный BPE-токенизатор, реализовал RoPE, GQA и KV-кэш. Сравнил две версии модели на одинаковых сюжетах и разобрал, где она путает роли персонажей.
-
-## Ещё проекты
-
-- [**Bank Marketing**](https://github.com/novaeKH/bank-marketing-prioritization) — кого выбрать для обзвона при бюджете в 10% базы? На отложенном периоде среди 824 выбранных клиентов оказалось **484 вкладчика** против ожидаемых 254 при случайном выборе.
-- [**Hotel Booking**](https://github.com/novaeKH/hotel-cancellation-ml) — прогноз поздних отмен и незаездов. При отборе 10,9% броней логистическая регрессия и CatBoost нашли по 84 случая из 357.
-- [**RetailRec**](https://github.com/novaeKH/RetailRec) — сравнение ItemKNN, ALS и популярных товаров на данных интернет-магазина RetailRocket.
-- [**DataPath**](https://github.com/novaeKH/DataPath) — интерактивные лаборатории по ML и тренажёры Python и SQL. [Открыть в браузере](https://novaekh.github.io/DataPath/).
-- [**Takt**](https://github.com/novaeKH/takt-ai-control-center) — мониторинг запусков AI-систем и расходов на вызовы языковых моделей.
-
-## Инструменты
-
-**Данные** · Python, SQL, PostgreSQL, SQLite, pandas, NumPy, SciPy, Matplotlib  
-**Модели и поиск** · scikit-learn, CatBoost, LightGBM, PyTorch, Hugging Face Transformers, BM25  
-**Разработка** · Git, Linux, FastAPI, Redis, Docker Compose
+- [**DataPath**](https://github.com/novaeKH/DataPath) — тренажёры SQL и Python и интерактивные лаборатории по машинному обучению. [Попробовать в браузере ↗](https://novaekh.github.io/DataPath/)
+- [**Hotel Booking**](https://github.com/novaeKH/hotel-cancellation-ml) — прогноз поздних отмен и незаездов. При одинаковом лимите проверок логистическая регрессия нашла столько же случаев, сколько CatBoost.
+- [**RetailRec**](https://github.com/novaeKH/RetailRec) — рекомендации товаров по просмотрам, корзинам и покупкам. На последних 14 днях данных RetailRocket лучшей моделью оказалась ItemKNN.
+- [**Takt**](https://github.com/novaeKH/takt-ai-control-center) — мониторинг запусков ИИ-сервисов и учёт расходов на обращения к языковым моделям.
