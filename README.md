@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="mailto:kheichiev.ia@gmail.com"><b>kheichiev.ia@gmail.com</b></a> &nbsp; · &nbsp; <a href="https://t.me/pxv251"><b>Telegram @pxv251</b></a> &nbsp; · &nbsp; <a href="https://novaekh.github.io/DataPath/"><b>Демо DataPath ↗</b></a>
+  <a href="mailto:kheichiev.ia@gmail.com"><b>kheichiev.ia@gmail.com</b></a> &nbsp; · &nbsp; <a href="https://t.me/pxv251"><b>Telegram @pxv251</b></a> &nbsp; · &nbsp; <a href="https://novaekh.github.io/novaeKH/"><b>Interactive Lab ↗</b></a> &nbsp; · &nbsp; <a href="https://novaekh.github.io/DataPath/"><b>DataPath ↗</b></a>
 </p>
 
 Учусь на прикладной математике в НИТУ МИСИС. Занимаюсь рекомендательными системами, NLP и моделями для табличных данных. Люблю разбирать, за счёт чего модель выигрывает у простого решения и в каких случаях ей нельзя доверять.
@@ -55,6 +55,30 @@
   </tr>
 </table>
 
+## Интерактивная лаборатория
+
+[![Interactive Lab — запустить эксперименты](./assets/lab.svg)](https://novaekh.github.io/novaeKH/)
+
+| Эксперимент | Что попробовать |
+| :--- | :--- |
+| [**K-Means**](https://novaekh.github.io/novaeKH/#kmeans) | Добавьте выброс и посмотрите, как сдвинутся центры кластеров. |
+| [**Классификация**](https://novaekh.github.io/novaeKH/#classifier) | Нарисуйте два класса и обучите логистическую регрессию. |
+| [**Градиентный спуск**](https://novaekh.github.io/novaeKH/#descent) | Увеличьте шаг до 0,3 и проследите, куда уйдёт траектория. |
+| [**Судоку**](https://novaekh.github.io/novaeKH/#sudoku) | Решите головоломку или пройдите её по шагам вместе с алгоритмом поиска с возвратом. |
+
+### Задача дня
+
+<!-- daily -->
+**Градиентный спуск** · Минимизируем f(x) = x². Начинаем в точке x = 40, шаг равен 0,1. Где окажемся через одно обновление?
+
+<details>
+<summary>Показать решение</summary>
+
+Производная равна 2x. Новая координата равна 40 − 0,1 × 80 = **32,0**.
+
+</details>
+<!-- enddaily -->
+
 ## Инструменты и методы
 
 | Направление | С чем работаю |
@@ -70,3 +94,7 @@
 - [**Hotel Booking**](https://github.com/novaeKH/hotel-cancellation-ml) — прогноз поздних отмен и незаездов. При одинаковом лимите проверок логистическая регрессия нашла столько же случаев, сколько CatBoost.
 - [**RetailRec**](https://github.com/novaeKH/RetailRec) — рекомендации товаров по просмотрам, корзинам и покупкам. На последних 14 днях данных RetailRocket лучшей моделью оказалась ItemKNN.
 - [**Takt**](https://github.com/novaeKH/takt-ai-control-center) — мониторинг запусков ИИ-сервисов и учёт расходов на обращения к языковым моделям.
+
+## Активность на GitHub
+
+![Анимация календаря вкладов за год](./assets/calendar.svg)

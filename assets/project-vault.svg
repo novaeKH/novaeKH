@@ -4,4 +4,4 @@
 <rect width="460" height="92" rx="12" fill="url(#g)"/><rect x="302" width="150" height="92" fill="url(#p)"/>
 <g font-family="Arial, sans-serif" font-weight="bold"><text x="22" y="31" font-size="14" letter-spacing="1.6" fill="#cfe9a9">RAG  /  SEARCH</text><text x="21" y="67" font-size="30" fill="#f4f8ec">ML Vault Agent</text></g>
 <g fill="none" stroke="#95c6af" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M340 33l32-13 32 13-32 13zM340 44l32 13 32-13M340 55l32 13 32-13"/><circle cx="405" cy="55" r="13" fill="#19423a" stroke="#daf0ab"/><path d="M415 65l10 10" stroke="#daf0ab"/></g>
-</svg>
+<style>@media(prefers-reduced-motion:no-preference){.ink{animation:trace 6s 0s ease-in-out infinite}}@keyframes trace{0%,55%,100%{stroke-dashoffset:101;opacity:0}5%{opacity:1}32%{stroke-dashoffset:0;opacity:1}50%{stroke-dashoffset:0;opacity:0}}</style><g fill="none" stroke="#e0ffab" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path class="ink" opacity="0" pathLength="100" stroke-dasharray="100 102" d="M340 33l32-13 32 13-32 13zM340 44l32 13 32-13M340 55l32 13 32-13"/></g></svg>
