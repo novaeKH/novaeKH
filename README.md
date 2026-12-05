@@ -65,6 +65,9 @@
 | [**Классификация**](https://novaekh.github.io/novaeKH/#classifier) | Нарисуйте два класса и обучите логистическую регрессию. |
 | [**Градиентный спуск**](https://novaekh.github.io/novaeKH/#descent) | Увеличьте шаг до 0,3 и проследите, куда уйдёт траектория. |
 | [**Судоку**](https://novaekh.github.io/novaeKH/#sudoku) | Решите головоломку или пройдите её по шагам вместе с алгоритмом поиска с возвратом. |
+| [**Угадай корреляцию**](https://novaekh.github.io/novaeKH/#correlation) | Оцените коэффициент Пирсона по облаку точек. Пять раундов, максимум 500 очков. |
+| [**Пары**](https://novaekh.github.io/novaeKH/#pairs) | Найдите восемь пар математических символов за минимум ходов. |
+| [**2048**](https://novaekh.github.io/novaeKH/#2048) | Объединяйте плитки стрелками или свайпами и соберите 2048. |
 
 ### Задача дня
 
@@ -79,6 +82,14 @@
 </details>
 <!-- enddaily -->
 
+## Учебная платформа
+
+[![DataPath — открыть тренажёры Python, SQL и ML](./assets/datapath.svg)](https://novaekh.github.io/DataPath/)
+
+[Открыть DataPath](https://novaekh.github.io/DataPath/) · [Исходный код](https://github.com/novaeKH/DataPath)
+
+100 уроков по Data Science, тренажёры Python и SQL, интерактивные объяснения и лабораторные работы по машинному обучению. Можно заниматься без регистрации.
+
 ## Инструменты и методы
 
 | Направление | С чем работаю |
@@ -90,7 +101,6 @@
 
 ## Другие работы
 
-- [**DataPath**](https://github.com/novaeKH/DataPath) — тренажёры SQL и Python и интерактивные лаборатории по машинному обучению. [Попробовать в браузере ↗](https://novaekh.github.io/DataPath/)
 - [**Hotel Booking**](https://github.com/novaeKH/hotel-cancellation-ml) — прогноз поздних отмен и незаездов. При одинаковом лимите проверок логистическая регрессия нашла столько же случаев, сколько CatBoost.
 - [**RetailRec**](https://github.com/novaeKH/RetailRec) — рекомендации товаров по просмотрам, корзинам и покупкам. На последних 14 днях данных RetailRocket лучшей моделью оказалась ItemKNN.
 - [**Takt**](https://github.com/novaeKH/takt-ai-control-center) — мониторинг запусков ИИ-сервисов и учёт расходов на обращения к языковым моделям.

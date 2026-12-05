@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="154" viewBox="0 0 1000 154">
+<title>DataPath — открыть тренажёры Python, SQL и ML</title>
+<defs>
+<linearGradient id="bg"><stop stop-color="#14112c"/><stop offset=".55" stop-color="#2f1957"/><stop offset="1" stop-color="#102646"/></linearGradient>
+<linearGradient id="light"><stop stop-color="#ff8bd4"/><stop offset=".48" stop-color="#b681ff"/><stop offset="1" stop-color="#4deeff"/></linearGradient>
+<pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#dabaff" opacity=".28"/></pattern>
+</defs>
+<style>@media(prefers-reduced-motion:no-preference){.beam{animation:dash 5s linear infinite}.halo{animation:glow 2s infinite alternate}.book{animation:lift 3s ease-in-out infinite alternate}}@keyframes dash{from{stroke-dashoffset:16}to{stroke-dashoffset:-100}}@keyframes glow{from{opacity:.3}to{opacity:1}}@keyframes lift{to{transform:translateY(-5px)}}</style>
+<rect width="1000" height="154" rx="16" fill="url(#bg)" stroke="url(#light)" stroke-width="4"/>
+<rect x="455" y="4" width="535" height="145" fill="url(#dots)"/>
+<circle cx="68" cy="77" r="34" fill="#ff9edb"/><circle cx="68" cy="77" r="41" fill="none" stroke="#ff8bd4" stroke-width="2" class="halo"/>
+<g class="book" stroke="#2d1947" stroke-width="3" fill="none" stroke-linejoin="round"><path d="M47 65Q57 62 68 69Q79 62 89 65V91Q79 88 68 95Q57 88 47 91ZM68 69V95"/></g>
+<g font-family="Arial,sans-serif"><text x="139" y="72" font-weight="bold" fill="#faf7ff" font-size="38">DataPath</text><text x="140" y="108" font-size="21" fill="#e0cdff">Изучать Python, SQL и ML</text></g>
+<g fill="none" stroke-width="4" stroke-linecap="round"><path d="M467 110H548C626 110 602 43 680 43S751 106 829 106Q903 106 958 40" stroke="url(#light)"/><path d="M467 110H548C626 110 602 43 680 43S751 106 829 106Q903 106 958 40" pathLength="100" stroke="#fff" stroke-dasharray="16 100" class="beam"/></g>
+<g fill="#211936" stroke-width="2.5"><circle cx="548" cy="110" r="29" stroke="#f994df"/><circle cx="680" cy="43" r="31" stroke="#c390ff"/><circle cx="829" cy="106" r="29" stroke="#64d8ff"/></g>
+<g font-family="monospace" font-size="19" font-weight="bold" text-anchor="middle"><text x="548" y="116" fill="#ffc1eb">Py</text><text x="680" y="50" fill="#e3c3ff">SQL</text><text x="829" y="113" fill="#8deeff">ML</text></g>
+<path class="halo" d="M958 18Q960 38 980 40Q960 42 958 62Q956 42 936 40Q956 38 958 18" fill="#75faff"/>
+</svg>
