@@ -1,0 +1,79 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Interactive Lab · Илья Хейчиев</title>
+<style>
+*{box-sizing:border-box}body{background:#091b1a;color:#edf6eb;font:16px/1.5 'Segoe UI',Arial,sans-serif;margin:0}main{max-width:1160px;margin:auto;padding:24px 4%}header,nav,.row,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,footer{justify-content:space-between}header{padding-bottom:20px;border-bottom:1px solid #36544b}a{color:#b9d7cc;text-decoration:none}a:hover{color:#ccf698}strong{letter-spacing:-.6px;font-size:20px}strong span,small{color:#c5f496}nav{margin:25px 0}a,button,select,input{touch-action:manipulation}button,select{cursor:pointer;background:#183832;color:#e7f1e9;border:1px solid #35594e;border-radius:9px;padding:10px 15px;font:inherit}button:hover{border-color:#c1ef99}button.active,.go{background:#cff69f;color:#102a23;font-weight:600}button:focus-visible,a:focus-visible{outline:3px solid #ffb56b}button:disabled{opacity:.5;cursor:default}section{display:grid;grid-template-columns:1.85fr 1fr;align-items:start;gap:28px}article{min-width:0;background:#102c28;border:1px solid #30534a;border-radius:20px;overflow:hidden}aside{padding:6px 0}h1{font-size:clamp(30px,3.2vw,42px);line-height:1.1;letter-spacing:-1.3px;margin:10px 0 15px}p,footer{color:#acc8be}small{font:600 13px monospace;letter-spacing:1px}canvas{width:100%;display:block;cursor:crosshair;touch-action:manipulation}.status{padding:14px 18px;background:#173931;font:15px/1.5 monospace;color:#dbf9bc;min-height:52px}label{display:block;margin:16px 0 8px}input{width:100%;accent-color:#caf497}aside .row{margin:12px 0}footer{margin-top:28px;padding:18px 0;border-top:1px solid #30534a;font-size:14px}details{margin-top:20px;color:#b9cec7}summary{cursor:pointer}#grid{display:grid;grid-template-columns:repeat(9,1fr);max-width:490px;margin:16px auto;padding:0 12px}.cell{aspect-ratio:1;padding:0;border:0;border-radius:0;box-shadow:inset 0 0 0 .55px #416359;font:500 clamp(17px,2vw,25px) Arial;color:#c6f89f;background:#13362f}.fixed{color:white;background:#214740}.cell:nth-child(3n):not(:nth-child(9n)){border-right:2px solid #87ad9f}.cell:nth-child(n+19):nth-child(-n+27),.cell:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid #87ad9f}.cell.sel{background:#d2f3a3;color:#142923}.cell.bad{background:#813838;color:white}#keys{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#keys button{padding:9px 0}output{float:right;color:#ccf698} @media(max-width:780px){main{padding:14px}section{grid-template-columns:1fr;gap:12px}nav{display:grid;grid-template-columns:1fr 1fr;margin:14px 0;gap:6px}nav button{padding:9px 3px;font-size:15px}header{font-size:14px}strong{font-size:17px}#grid{margin:10px auto}aside{display:flex;flex-direction:column}h1{font-size:28px}p{margin:4px 0 10px}#keys{order:-1;margin-bottom:12px}aside .row{margin:6px 0}small{display:none}}
+</style><main><header><strong><span>✳</span> Interactive Lab</strong><a href="https://github.com/novaeKH">Илья Хейчиев · GitHub</a></header><nav></nav><section><article><div id="view"></div><div class="status" role="status"></div></article><aside></aside></section><footer><span>Вычисления выполняются в вашем браузере</span><a href="https://github.com/novaeKH/novaeKH/tree/main/docs">Исходный код</a></footer></main>
+<script>
+const $=s=>document.querySelector(s), view=$('#view'), statusLine=$('.status'), aside=$('aside'), tabs=['kmeans','classifier','descent','sudoku'], names=['K-Means','Классификация','Градиентный спуск','Судоку'], colors=['#d1f69c','#78cafa','#ffab79','#dca3f7','#ff829f','#73f0da']
+let timer,mode,step,init,ctx,done,points,centers,k,w,n,loss,cat,rate,path,board,base,answer,selected,frames,check,undo
+const btn=(id,label,cl='')=>'<button id="'+id+'" class="'+cl+'">'+label+'</button>',row=s=>'<div class="row">'+s+'</div>', range=(id,title,min,max,val,inc)=>'<label>'+title+'<output id="num">'+val+'</output><input id="'+id+'" type="range" min="'+min+'" max="'+max+'" step="'+inc+'" value="'+val+'"></label>'
+function stop(){clearInterval(timer);timer=null;if($('#run'))$('#run').textContent=mode===3?'Показать решение':'Запустить'}
+function play(){if(timer)return stop();if(done)return;$('#run').textContent='Пауза';timer=setInterval(()=>{step();if(done)stop()},[650,70,115,75][mode])}
+function route(){
+stop();mode=Math.max(0,tabs.indexOf(location.hash.slice(1)));done=false;document.onkeydown=null;view.onclick=null
+$('nav').innerHTML=names.map((t,i)=>btn('t'+i,t,i===mode?'active':'')).join('')
+tabs.forEach((t,i)=>$('#t'+i).onclick=()=>location.hash=t)
+if(mode===3)return sudoku()
+view.innerHTML='<canvas width="1200" height="900" aria-label="График эксперимента"></canvas>';ctx=$('canvas').getContext('2d');ctx.scale(2,2)
+let config=[
+['Кластеризация','Добавляйте точки на поле и меняйте число групп. Крестики показывают центры кластеров.',range('param','Число кластеров',2,6,3,1),'Каждый шаг относит точки к ближайшему центру и переносит центры в средние координаты групп. SSE — сумма квадратов расстояний до центров.'],
+['Граница классов','Выберите класс и добавьте точки. Запустите обучение, чтобы увидеть, как меняется разделяющая прямая.',row(btn('a','● Класс A','active')+btn('b','◆ Класс B')),'Логистическая регрессия подбирает веса градиентным спуском. Линия соответствует вероятности 0,5. Точность рассчитана на обучающих точках. Попробуйте разделить классы, расположенные крест-накрест.'],
+['Градиентный спуск','Нажмите на поле, чтобы выбрать старт. Сравните плавный спуск с колебаниями при большом шаге.',range('param','Шаг обучения',.01,.32,.09,.01),'Минимизируем f(x, y) = x² + 4y². Градиент равен (2x, 8y). При шаге больше 0,25 отклонение по вертикали растёт, если y не равен нулю.']][mode]
+aside.innerHTML='<small>'+['UNSUPERVISED','SUPERVISED','OPTIMIZATION'][mode]+'</small><h1>'+config[0]+'</h1><p>'+config[1]+'</p>'+config[2]+row(btn('run','Запустить','go')+btn('step','Шаг')+btn('reset','Сначала'))+row(mode===2?btn('new','Новый старт'):btn('new','Новые данные')+btn('clear','Очистить'))+'<details><summary>Как это работает</summary><p>'+config[3]+'</p></details>'
+k=3;rate=.09;cat=0;step=advance
+$('#run').onclick=play;$('#step').onclick=()=>{stop();if(!done)advance()};$('#reset').onclick=reset;$('#new').onclick=sample
+if(mode!==2)$('#clear').onclick=()=>{points=[];reset()}
+if(mode===1)[0,1].forEach(i=>$(i?'#b':'#a').onclick=()=>{cat=i;$('#a').classList.toggle('active',!i);$('#b').classList.toggle('active',!!i)})
+else $('#param').oninput=e=>{let v=+e.target.value;$('#num').textContent=v;if(mode===0)k=v;else rate=v;reset()}
+view.onclick=e=>{let r=$('canvas').getBoundingClientRect(),x=(e.clientX-r.left)*600/r.width,y=(e.clientY-r.top)*450/r.height;if(mode===2)path=[[x,y]];else if(points.length<600)points.push([x,y,cat]);reset()}
+sample()}
+const rnd=Math.random,D=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2,near=p=>centers.reduce((j,c,i)=>D(p,c)<D(p,centers[j])?i:j,0)
+function sample(){path=[[65+rnd()*160,40+rnd()*90]];points=[];let hubs=mode===1?[[195,158],[405,290]]:[[135,130],[445,125],[300,332]]
+for(let i=0;i<93;i++){let j=i%hubs.length;points.push([...hubs[j].map((v,d)=>Math.min(d?438:588,Math.max(12,v+(rnd()+rnd()+rnd()-1.5)*(mode===1?150:105)))),j])}reset()}
+function reset(){stop();done=false;n=0;w=[0,0,0];path=path.slice(0,1);centers=Array.from({length:k},(_,i)=>[100+400*i/(k-1),205+30*(i%2)]);draw()}
+function prob([x,y]){return 1/(1+Math.exp(-(w[0]*(x-300)/150+w[1]*(y-225)/150+w[2])))}
+function advance(){n++
+if(mode===0){if(points.length<k){n--;stop();return}let groups=centers.map(()=>[]);points.forEach(p=>groups[near(p)].push(p));let next=groups.map((g,i)=>g.length?[0,1].map(d=>g.reduce((s,p)=>s+p[d],0)/g.length):centers[i]);done=next.every((c,i)=>D(c,centers[i])<.0001);centers=next}
+if(mode===1){if(new Set(points.map(p=>p[2])).size<2){n--;stop();return}let grad=[0,0,0];points.forEach(p=>{let err=prob(p)-p[2];[(p[0]-300)/150,(p[1]-225)/150,1].forEach((v,i)=>grad[i]+=v*err)});w=w.map((v,i)=>v-.65*grad[i]/points.length);done=n>=200}
+if(mode===2){let [x,y]=path.at(-1);x=300+(x-300)*(1-2*rate);y=225+(y-225)*(1-8*rate);path.push([x,y]);done=D([x,y],[300,225])<.25||x<0||x>600||y<0||y>450||n>=500}
+draw()}
+function line(a,b,c,width=2){ctx.strokeStyle=c;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke()}
+function dot([x,y],c,r=5){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+function draw(){ctx.fillStyle='#0d2825';ctx.fillRect(0,0,600,450);let msg=''
+if(mode===1&&n){for(let x=0;x<600;x+=10)for(let y=0;y<450;y+=10){ctx.fillStyle=prob([x,y])>.5?'#183945':'#203e2f';ctx.fillRect(x,y,10,10)}
+let [a,b,c]=w;if(Math.abs(b)>.00001)line([0,225-150*(c-2*a)/b],[600,225-150*(c+2*a)/b],'#fff');else if(a)line([300-150*c/a,0],[300-150*c/a,450],'#fff')}
+for(let i=0;i<=600;i+=25){line([i,0],[i,450],'#ffffff10',1);line([0,i],[600,i],'#ffffff10',1)}
+if(mode===0){let s=0;points.forEach(p=>{let j=near(p);s+=D(p,centers[j]);line(p.slice(0,2),centers[j],colors[j]+'38',1);dot(p,colors[j])});centers.forEach(([x,y],i)=>{dot([x,y],'#0b211e',13);for(let j of [-1,1])line([x-7,y+j*7],[x+7,y-j*7],colors[i],4)});msg=points.length<k?'Добавьте точки · минимум '+k:'SSE '+Math.round(s).toLocaleString('ru')+' · '+points.length+' точек'}
+if(mode===1){let good=0;points.forEach(p=>{if(p[2]){ctx.save();ctx.translate(p[0],p[1]);ctx.rotate(Math.PI/4);ctx.fillStyle=colors[1];ctx.fillRect(-5,-5,10,10);ctx.restore()}else dot(p,colors[0]);good+=Number((prob(p)>.5)===!!p[2])});msg=new Set(points.map(p=>p[2])).size<2?'Добавьте точки обоих классов':n?'Точность '+(100*good/points.length).toFixed(1)+'%':'Два класса · '+points.length+' точек'}
+if(mode===2){for(let r=25;r<570;r+=30){ctx.beginPath();ctx.ellipse(300,225,r,r/2,0,0,7);ctx.strokeStyle='#468675';ctx.lineWidth=1.3;ctx.stroke()}dot([300,225],colors[0],6);path.forEach((p,i)=>{if(i)line(path[i-1],p,colors[2],3);dot(p,colors[2],3)});dot(path.at(-1),'white',7);let [x,y]=path.at(-1);msg=(x<0||x>600||y<0||y>450)?'Выход за поле · уменьшите шаг':'f = '+(((x-300)**2+4*(y-225)**2)/1e4).toFixed(5)}
+statusLine.textContent='Шаг '+n+' · '+msg+(done?' · Стоп':'');$('#run').disabled=$('#step').disabled=done}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const nums=[1,2,3,4,5,6,7,8,9],ids=Array.from({length:81},(_,i)=>i),peers=ids.map(i=>ids.filter(j=>i!==j&&(Math.floor(i/9)===Math.floor(j/9)||i%9===j%9||Math.floor(i/27)===Math.floor(j/27)&&Math.floor(i%9/3)===Math.floor(j%9/3))))
+function solve(a,log=null,limit=2){
+let index=-1,options
+for(let i of ids)if(!a[i]){let used=new Set(peers[i].map(j=>a[j])),o=nums.filter(v=>!used.has(v));if(!o.length)return 0;if(!options||o.length<options.length){index=i;options=o;if(o.length===1)break}}
+if(index<0)return 1
+let count=0
+for(let v of options){a[index]=v;if(log)log.push([index,v]);count+=solve(a,log,limit-count);a[index]=0;if(count>=limit)break;if(log)log.push([index,0])}return count}
+function puzzle(){
+stop();let group=()=>shuffle([0,1,2]).flatMap(j=>shuffle([0,1,2]).map(i=>j*3+i)),r=group(),c=group(),v=shuffle(nums.slice())
+answer=ids.map(i=>{let a=r[Math.floor(i/9)];return v[(3*a+Math.floor(a/3)+c[i%9])%9]});base=answer.slice()
+let left=81;for(let i of shuffle(ids.slice())){if(left<=+$('#level').value)break;let x=base[i];base[i]=0;if(solve(base.slice())!==1)base[i]=x;else left--}
+restart()}
+function restart(){stop();frames=null;undo=[];n=0;done=false;check=false;board=base.slice();selected=board.indexOf(0);paint()}
+function enter(v){if(frames||base[selected]||done)return;undo.push([selected,board[selected]]);board[selected]=v;paint()}
+function paint(){
+let filled=board.filter(Boolean).length;done=board.every((x,i)=>x===answer[i])
+ids.forEach(i=>{let b=$('#c'+i);b.textContent=board[i]||'';b.className='cell'+(base[i]?' fixed':'')+(i===selected?' sel':'')+(board[i]&&!frames&&(peers[i].some(j=>board[i]===board[j])||check&&board[i]!==answer[i])?' bad':'');b.setAttribute('aria-label','Строка '+(1+Math.floor(i/9))+', столбец '+(1+i%9)+', '+(board[i]||'пусто'))})
+statusLine.textContent=done?(frames?'Решено за '+n+' шагов · возвратов '+frames.slice(0,n).filter(f=>!f[1]).length:'Готово! Все клетки заполнены верно.'):frames?'Шаг '+n+' / '+frames.length+' · '+(frames[n-1]?.[1]?'Подстановка':'Возврат'):'Заполнено '+filled+' / 81'+(check?' · ошибок '+board.filter((x,i)=>x&&x!==answer[i]).length:'')
+$('#run').disabled=$('#step').disabled=done;$('#undo').disabled=!!frames||!undo.length;$('#check').disabled=!!frames;document.querySelectorAll('#keys button').forEach(b=>b.disabled=!!frames||done)}
+function sudoku(){
+view.innerHTML='<div id="grid">'+ids.map(i=>btn('c'+i,'','cell')).join('')+'</div>'
+aside.innerHTML='<small>BACKTRACKING</small><h1>Судоку</h1><p>Заполните поле или посмотрите, как алгоритм решает исходную задачу с возвратами.</p><div id="keys">'+[...nums,0].map(v=>btn('v'+v,v||'×')).join('')+'</div>'+row(btn('undo','Отменить')+btn('check','Проверить'))+row(btn('run','Показать решение','go')+btn('step','Шаг'))+row('<select id="level" aria-label="Сложность"><option value="42">Легко</option><option selected value="33">Средне</option><option value="26">Сложно</option></select>'+btn('new','Новая игра'))+row(btn('reset','Сначала'))+'<details><summary>Правила и алгоритм</summary><p>Цифры 1–9 встречаются ровно один раз в каждой строке, столбце и квадрате 3×3. Выберите клетку и нажмите цифру. Стирание — × или Backspace. Алгоритм выбирает клетку с минимумом вариантов и отступает, если продолжение невозможно. У каждой задачи единственное решение.</p></details>'
+ids.forEach(i=>$('#c'+i).onclick=()=>{if(!frames){selected=i;paint()}});[...nums,0].forEach(v=>$('#v'+v).onclick=()=>enter(v))
+document.onkeydown=e=>{if(e.target.tagName==='SELECT'||e.ctrlKey||e.metaKey||e.altKey||frames)return;if(/^[0-9]$/.test(e.key))enter(+e.key);else if(['Backspace','Delete'].includes(e.key)){e.preventDefault();enter(0)}else if(e.key.startsWith('Arrow')){e.preventDefault();selected=(selected+81+({ArrowUp:-9,ArrowDown:9,ArrowLeft:-1,ArrowRight:1}[e.key]))%81;paint();$('#c'+selected).focus()}}
+$('#new').onclick=$('#level').onchange=puzzle;$('#reset').onclick=restart;$('#check').onclick=()=>{check=!check;paint()};$('#undo').onclick=()=>{if(undo.length){let [i,v]=undo.pop();board[i]=v;selected=i;paint()}}
+step=()=>{if(done)return;if(!frames){board=base.slice();frames=[];solve(board.slice(),frames,1)}let [i,v]=frames[n++];selected=i;board[i]=v;paint()}
+$('#run').onclick=play;$('#step').onclick=()=>{stop();step()};puzzle()}
+window.onhashchange=route;route()
+</script></html>
