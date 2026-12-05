@@ -13,6 +13,7 @@ function route(){
 stop();mode=Math.max(0,tabs.indexOf(location.hash.slice(1)));done=false;document.onkeydown=null;view.onclick=null
 $('nav').innerHTML=names.map((t,i)=>btn('t'+i,t,i===mode?'active':'')).join('')
 tabs.forEach((t,i)=>$('#t'+i).onclick=()=>location.hash=t)
+$('nav').insertAdjacentHTML('beforeend','<a href="./neon/index.html" style="background:linear-gradient(110deg,#372063,#792360);border:1px solid #c983ff;border-radius:9px;padding:9px 13px;color:#fff;font-weight:700;font-size:15px">▶ Neon Relay</a>')
 if(mode>=4)return game(mode)
 if(mode===3)return sudoku()
 view.innerHTML='<canvas width="1200" height="900" aria-label="График эксперимента"></canvas>';ctx=$('canvas').getContext('2d');ctx.scale(2,2)
