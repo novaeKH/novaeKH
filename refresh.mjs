@@ -17,12 +17,12 @@ for(let x=0;x<weeks.length;x++){
 }
 path.forEach((p,i)=>visits.set(p.join(),i))
 let d='M'+path.map(p=>pos(p).join(' ')).join('L')
-let svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="148" viewBox="0 0 '+W+' 148"><title>Календарь вкладов GitHub · novaeKH</title><rect width="100%" height="100%" rx="14" fill="#102b27"/>'
+let svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="148" viewBox="0 0 '+W+' 148"><title>Календарь вкладов GitHub · novaeKH</title><rect width="100%" height="100%" rx="14" fill="#10132f"/>'
 let rules=''
-cells.forEach(([x,y,n],i)=>{let [cx,cy]=pos([x,y]),v=visits.get([x,y].join()),c=n>9?'#d6fb95':n>5?'#98dd90':n>2?'#55b995':n?'#388774':'#20443e'
+cells.forEach(([x,y,n],i)=>{let [cx,cy]=pos([x,y]),v=visits.get([x,y].join()),c=n>9?'#ff8ad9':n>5?'#bd7cff':n>2?'#687bff':n?'#387fc4':'#222746'
 svg+='<rect x="'+(cx-7)+'" y="'+(cy-7)+'" width="14" height="14" rx="3" fill="'+c+'" class="s'+i+'"/>'
 if(n&&v!==undefined){let t=4+v/(path.length-1)*86;rules+='.s'+i+'{animation:e'+i+' 19s infinite}@keyframes e'+i+'{0%,'+t.toFixed(2)+'%,100%{opacity:1}'+(t+1).toFixed(2)+'%,94%{opacity:.16}}'}})
-for(let i=5;i>=0;i--){let t=i*.96;svg+='<path d="'+d+'" pathLength="100" stroke="'+(i?'#88e0c4':'#f6ffcc')+'" stroke-width="'+(12-i*.85)+'" stroke-linecap="round" fill="none" stroke-dasharray=".04 110" opacity="0" class="p'+i+'"/>'
+for(let i=5;i>=0;i--){let t=i*.96;svg+='<path d="'+d+'" pathLength="100" stroke="'+(i?'#51efff':'#ffffff')+'" stroke-width="'+(12-i*.85)+'" stroke-linecap="round" fill="none" stroke-dasharray=".04 110" opacity="0" class="p'+i+'"/>'
 rules+='.p'+i+'{animation:m'+i+' 19s linear infinite}@keyframes m'+i+'{0%,'+(3+t)+'%,100%{opacity:0;stroke-dashoffset:0}'+(4+t)+'%{opacity:1;stroke-dashoffset:0}'+(90+t)+'%{opacity:1;stroke-dashoffset:-100}'+(91+t)+'%{opacity:0;stroke-dashoffset:-100}}'}
 svg+='<style>@media(prefers-reduced-motion:no-preference){'+rules+'}</style></svg>'
 fs.writeFileSync('assets/calendar.svg',svg+'\n')
