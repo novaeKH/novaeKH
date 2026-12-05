@@ -3,7 +3,13 @@
 </p>
 
 <p align="center">
-  <a href="mailto:kheichiev.ia@gmail.com"><b>kheichiev.ia@gmail.com</b></a> &nbsp; · &nbsp; <a href="https://t.me/pxv251"><b>Telegram @pxv251</b></a> &nbsp; · &nbsp; <a href="https://novaekh.github.io/novaeKH/"><b>Interactive Lab ↗</b></a> &nbsp; · &nbsp; <a href="https://novaekh.github.io/DataPath/"><b>DataPath ↗</b></a>
+  <a href="https://novaekh.github.io/novaeKH/"><img src="./assets/launch-lab.svg" width="32%" alt="Лаборатория — ML и мини-игры"></a>
+  <a href="https://novaekh.github.io/novaeKH/neon/"><img src="./assets/launch-game.svg" width="32%" alt="Neon Relay — Играть"></a>
+  <a href="https://novaekh.github.io/DataPath/"><img src="./assets/launch-learn.svg" width="32%" alt="DataPath — Начать обучение"></a>
+</p>
+
+<p align="center">
+  <a href="mailto:kheichiev.ia@gmail.com"><b>kheichiev.ia@gmail.com</b></a> &nbsp; · &nbsp; <a href="https://t.me/pxv251"><b>Telegram @pxv251</b></a>
 </p>
 
 Учусь на прикладной математике в НИТУ МИСИС. Занимаюсь рекомендательными системами, NLP и моделями для табличных данных. Люблю разбирать, за счёт чего модель выигрывает у простого решения и в каких случаях ей нельзя доверять.
