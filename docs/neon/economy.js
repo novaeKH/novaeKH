@@ -21,6 +21,11 @@ function initWallet() {
   save.owned ??= []
   save.weapon ??= 'pulse'
   save.caches ??= {}
+  if (save.campaign !== 3) {
+    save.classicTimes = save.times || {}
+    save.times = {}
+    save.campaign = 3
+  }
   save.times ??= {}
   persist()
 }

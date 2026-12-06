@@ -18,7 +18,7 @@ function persist() {
     localStorage.setItem(storeKey, JSON.stringify(save))
   } catch {}
 }
-let cache, arena
+let cache
 let state = 'title',
   level = 0,
   blocks,
@@ -27,7 +27,7 @@ let state = 'title',
   shots,
   p,
   cam = 0,
-  world,
+  world = W,
   time = 0,
   clock = 0,
   particles = [],
@@ -124,9 +124,9 @@ function title() {
     ['Управление', help],
   ]
   menu(
-    'NOVAEKH  /  ARCADE',
+    'NOVAEKH  /  NIGHT SHIFT',
     'NEON<br><span>RELAY</span>',
-    'Пронеси сигнал через 15 районов. Спаси город от трёх стражей сети.',
+    '64 комнаты, 15 районов. Зажги маяки, выведи котят и верни свет городу.',
     options,
   )
 }
@@ -135,7 +135,7 @@ function help() {
   menu(
     'КАК ИГРАТЬ',
     'Кот на связи',
-    'A/D или ← → — бег. Пробел или ↑ дважды — двойной прыжок. Зажми X или ◎ для огня. Shift или » — рывок сквозь врагов. Прыгай на мобов сверху. У флага восстанавливается здоровье. В мастерской можно сменить оружие даже на паузе.',
+    'A/D или ← → — бег. Пробел или ↑ дважды — двойной прыжок. Зажми X или ◎ для огня. Shift или » — рывок сквозь врагов. S или ↓ — спуск сквозь платформу. Наступай на пронумерованные маяки и входи в зелёный портал. Каждая комната сохраняется. В мастерской можно сменить оружие даже на паузе.',
     [
       ['Назад', title],
       ['Звук вкл./выкл.', audio],
@@ -148,7 +148,7 @@ function select(page = Math.floor((save.current?.level ?? save.open ?? 0) / 5)) 
   for (let i = page * 5; i < page * 5 + 5; i++) {
     const b = document.createElement('button')
     b.disabled = i > (save.open || 0)
-    const total = levels[i][5].filter((row, j) => j && !['flag', 'end', 'boss'].includes(row[3])).length
+    const total = routes[i].length * 3
     b.innerHTML =
       String(i + 1).padStart(2, '0') +
       '　' +
@@ -181,11 +181,20 @@ function pauseMenu() {
   menu(
     'ПАУЗА',
     levels[level][0],
-    'Флаги сохраняют маршрут. Кристаллы и покупки остаются после перезапуска.',
+    'Комната ' + (checkpoint + 1) + ' / ' + roomCount() + ' · ' + room.name + '. Покупки сохраняются.',
     [
       ['Продолжить', resume],
       ['Магазин ♦ ' + save.wallet, () => shop(pauseMenu)],
-      ['Заново', () => start(level)],
+      [
+        'Заново в комнате',
+        () => {
+          dead++
+          spawn()
+          resume()
+          savePoint()
+        },
+      ],
+      ['С начала района', () => start(level)],
       ['Меню', title],
       ['Звук вкл./выкл.', audio],
     ],
@@ -201,99 +210,6 @@ function resume() {
   $('#menu').hidden = true
   $('#pause').blur()
   $('#hudPause').blur()
-}
-function build(i) {
-  arena = arenas[i] ? { waves: arenas[i], round: 0, wait: 1 } : null
-  level = i
-  blocks = []
-  stars = []
-  foes = []
-  shots = []
-  particles = []
-  boss = null
-  time = 0
-  checkpoint = 0
-  dead = 0
-  session = 0
-  respawn = 0
-  flash = 0
-  noticeTime = 0
-  let x = 0
-  levels[i][5].forEach(([w, y, gap = 0, type = ''], j) => {
-    if (arena && type === 'end') w = 790
-    x += gap
-    const b = { x, w, y, base: y, type, j, phase: j * 2.1, fall: -1 }
-    blocks.push(b)
-    if (health[type]) foes.push(enemy(b))
-    if (type === 'boss') {
-      const rank = Math.floor(i / 5)
-      boss = { x: x + 710, y: y - 128, base: x + 710, rank, max: 24 + rank * 6 }
-    }
-    if (j && type !== 'flag' && type !== 'end' && type !== 'boss')
-      stars.push({ b, x: x + w / 2, y: y - 64, got: false })
-    if (type === 'end' || type === 'boss') portal = { x: x + w - 84, y }
-    x += w
-  })
-  world = x
-  const perch = blocks.find((b) => b.type === 'spring') || blocks[2]
-  cache = { x: perch.x + perch.w * 0.65, y: perch.base - 178, got: !!save.caches[i] }
-  spawn()
-}
-function spawn() {
-  let b = blocks[checkpoint]
-  p = {
-    x: b.x + 66,
-    y: b.y,
-    vx: 0,
-    vy: 0,
-    dir: 1,
-    ground: b,
-    jumps: 0,
-    coyote: 0.1,
-    hp: maxHP(),
-    inv: 1.2,
-    cd: 0,
-    dash: 0,
-    cool: 0,
-  }
-  cam = clamp(p.x - 276, 0, world - W)
-  shots = []
-  buffer = 0
-  for (let b of blocks)
-    if (b.type === 'fall') {
-      b.fall = -1
-      b.y = b.base
-    }
-  if (arena && !arena.done) {
-    foes = foes.filter((f) => !f.wave)
-    arena.round = 0
-    arena.wait = 1
-    arena.active = false
-  }
-  if (boss) {
-    boss.hp = boss.max
-    boss.mark = null
-    boss.cd = 1.6
-    boss.cycle = 0
-  }
-}
-function savePoint() {
-  save.current = { level, checkpoint, got: stars.map((s) => s.got), dead, session }
-  persist()
-}
-function start(i, continued = false) {
-  let old = save.current
-  build(i)
-  if (continued && old?.level === i) {
-    checkpoint = blocks[old.checkpoint] ? old.checkpoint : 0
-    stars.forEach((s, j) => (s.got = !!old.got?.[j]))
-    dead = old.dead || 0
-    session = old.session || 0
-    spawn()
-  }
-  resume()
-  savePoint()
-  notify(checkpoint ? 'Сигнал восстановлен' : hints[i], 3.6)
 }
 function finish() {
   const count = stars.filter((s) => s.got).length,
@@ -342,13 +258,25 @@ function die() {
 function hurt() {
   if (p.inv > 0 || p.dash || respawn) return
   p.hp--
-  p.inv = 1.4
+  p.inv = 0.88
   flash = 0.17
   tone(120, 0.16)
   if (!p.hp) die()
 }
 function press(k) {
+  if (k === 'down' && p.ground && p.ground.y < 425) {
+    p.y += 6
+    p.vy = 130
+    p.ground = null
+    p.jumps = 1
+    p.coyote = 0
+  }
+
   if (k === 'dash' && state === 'play' && !respawn && !p.cool && !keys.has(k)) {
+    if (room.options.phase) {
+      room.phase = 3 - room.phase
+      burst(p.x, p.y - 15, '#d9aeff')
+    }
     p.dash = 0.14
     p.cool = owns('boost') ? 0.8 : 1.4
     p.vy = 0
@@ -359,6 +287,8 @@ function press(k) {
   keys.add(k)
 }
 const bindings = {
+  KeyS: 'down',
+  ArrowDown: 'down',
   ShiftLeft: 'dash',
   ShiftRight: 'dash',
   KeyA: 'left',
@@ -439,7 +369,7 @@ function tick(dt) {
     respawn = Math.max(0, respawn - dt)
     if (!respawn) {
       spawn()
-      notify('Ещё попытка!', 1)
+      savePoint()
     }
     return
   }
@@ -453,6 +383,11 @@ function tick(dt) {
   buffer -= dt
   for (let b of blocks) {
     let oldY = b.y
+    if (b.type === 'slide') {
+      const before = b.x
+      b.x = b.home + Math.sin(time * 1.6) * 61
+      if (p.ground === b) p.x += b.x - before
+    }
     if (b.type === 'lift') b.y = b.base + Math.sin(time * 1.85 + b.phase) * 39
     if (b.type === 'fall' && b.fall >= 0) {
       b.fall += dt
@@ -473,7 +408,8 @@ function tick(dt) {
   p.cool = Math.max(0, p.cool - dt)
   p.dash = Math.max(0, p.dash - dt)
   let axis = Number(keys.has('right')) - Number(keys.has('left'))
-  p.vx += clamp(axis * 309 - p.vx, -2300 * dt, 2300 * dt)
+  const grip = room.options.ice && p.ground ? (axis ? 1000 : 465) : 2300
+  p.vx += clamp(axis * 309 - p.vx, -grip * dt, grip * dt)
   if (axis && !p.dash) p.dir = axis
   if (p.dash) {
     p.vx = p.dir * 790
@@ -493,11 +429,12 @@ function tick(dt) {
   }
   let old = p.y
   p.x = clamp(p.x + p.vx * dt, 15, world - 15)
-  p.vy = Math.min(880, p.vy + 1570 * dt)
+  p.vy = Math.min(880, p.vy + (room.options.gravity || 1570) * dt)
   p.y += p.vy * dt
   p.ground = null
   for (const b of blocks)
     if (
+      active(b) &&
       p.x > b.x - 10 &&
       p.x < b.x + b.w + 10 &&
       p.vy >= 0 &&
@@ -510,29 +447,18 @@ function tick(dt) {
       p.ground = b
       p.jumps = 0
       if (b.type === 'fall' && b.fall < 0) b.fall = 0
-      if (b.type === 'flag' && checkpoint < b.j && p.x > b.x + 32) {
-        checkpoint = b.j
-        p.hp = maxHP()
-        savePoint()
-        notify('Контрольная точка · здоровье восстановлено')
-        tone(784, 0.28)
-      }
-      if (!p.dash && b.type === 'spike' && Math.abs(p.x - b.x - b.w / 2) < 38) {
-        hurt()
-        p.vy = -370
-        p.ground = null
-      }
     }
   if (p.y > 565) {
     die()
     return
   }
-  if (p.y < 45) {
-    p.y = 45
+  if (p.y < 87) {
+    p.y = 87
     p.vy = Math.max(0, p.vy)
   }
-  for (const s of stars) {
-    s.y = s.b.y - 65 + Math.sin(3 * time + s.x) * 5
+  for (const s of room.stars) {
+    s.x = center(s.b) + s.offset
+    s.y = Math.max(117, s.b.y - 83 + Math.sin(3 * time + s.x) * 5)
     if (!s.got && Math.hypot(p.x - s.x, p.y - 21 - s.y) < (owns('magnet') ? 115 : 36)) {
       s.got = true
       collect()
@@ -549,16 +475,6 @@ function tick(dt) {
     tone(1200, 0.25)
     burst(cache.x, cache.y, '#60dfff', 24)
   }
-  for (const b of blocks)
-    if (
-      b.type === 'beam' &&
-      beamActive(b) &&
-      Math.abs(p.x - b.x - b.w / 2) < 18 &&
-      p.y > b.y - 92 &&
-      p.y < b.y + 38
-    )
-      hurt()
-  updateArena(dt)
   if (keys.has('fire') && p.cd <= 0) fire()
   for (const f of foes) if (f.hp) moveFoe(f, dt, old)
   if (boss?.hp) moveBoss(boss, dt)
@@ -575,6 +491,11 @@ function tick(dt) {
     } else
       for (let f of [...foes, boss])
         if (f && f.hp > 0 && Math.hypot(s.x - f.x, s.y - f.y) < (f === boss ? 48 : 23)) {
+          if (f === boss && !hitBoss(f)) return false
+          if (f.b?.type === 'shield' && Math.sign(s.vx) === -f.dir && f.guard > 0) {
+            burst(s.x, s.y, '#83faff', 3)
+            return false
+          }
           if (s.weapon === 'frost' && f !== boss) f.slow = 1.6
           f.hp--
           burst(s.x, s.y, '#ff7dad', f.hp ? 4 : 17)
@@ -589,15 +510,7 @@ function tick(dt) {
         }
     return true
   })
-  if (respawn) return
-  if (
-    Math.abs(p.x - portal.x) < 36 &&
-    Math.abs(p.y - portal.y) < 58 &&
-    (!boss || !boss.hp) &&
-    (!arena || arena.done)
-  )
-    finish()
-  cam += (clamp(p.x - 310, 0, world - W) - cam) * (1 - Math.exp(-7 * dt))
+  if (!respawn) updateRoom(dt)
 }
 function box(x, y, w, h, c) {
   g.fillStyle = c
@@ -807,12 +720,20 @@ function shard(x, y) {
     '#ffe472',
   )
 }
-const beamActive = (b) => (time + b.phase) % 3 < 1.55
 function platform(b) {
   let { x, y, w, type } = b,
     c = type === 'fall' ? '#ff6eab' : type === 'lift' ? '#ffcc63' : levels[level][4]
   if (b.fall >= 0 && b.fall < 0.68) x += Math.sin(time * 59) * 3
-  let h = ['lift', 'fall'].includes(type) ? 24 : 560 - y
+  let h = b.j == null || y >= 430 ? 560 - y : 21
+  if (b.tint) c = b.tint === 1 ? '#6effec' : '#ff80d3'
+  if (!active(b)) {
+    for (let i = 0; i < w - 8; i += 14) box(x + i, y, 8, 4, c)
+    return
+  }
+  if (type === 'slide') {
+    box(b.home - 60, y + 10, w + 120, 2, '#ffe084')
+    c = '#ffe084'
+  }
   box(x, y, w, h, '#0b0c20')
   box(x, y, w, 6, c)
   box(x, y + 6, w, 4, '#3d3863')
@@ -840,50 +761,6 @@ function platform(b) {
           '#9dff78',
         )
     }
-  if (type === 'beam') {
-    const a = x + w / 2,
-      on = beamActive(b)
-    box(a - 17, y - 8, 34, 9, '#ff6297')
-    if (on) {
-      box(a - 7, y - 92, 14, 90, '#ff316988')
-      box(a - 2, y - 92, 4, 90, '#fff')
-      glow(a, y - 50, 70, '#ff235a66')
-    } else if ((time + b.phase) % 3 > 2.4)
-      for (let i = 0; i < 8; i++) box(a - 2, y - 12 - i * 11, 4, 6, '#ffdc68')
-  }
-  if (type === 'spike')
-    for (let i = -2; i <= 2; i++) {
-      let a = x + w / 2 + i * 14
-      poly(
-        [
-          [a - 7, y],
-          [a, y - 22],
-          [a + 7, y],
-        ],
-        '#ff407d',
-      )
-      poly(
-        [
-          [a - 3, y - 12],
-          [a, y - 22],
-          [a + 3, y - 12],
-        ],
-        '#fff',
-      )
-    }
-  if (type === 'flag') {
-    let ok = checkpoint >= b.j
-    box(x + 65, y - 84, 4, 84, '#e4dafa')
-    poly(
-      [
-        [x + 69, y - 84],
-        [x + 111, y - 71],
-        [x + 69, y - 55],
-      ],
-      ok ? '#6bffb8' : '#ffb251',
-    )
-    glow(x + 67, y - 84, 28, ok ? '#3affbd88' : '#ff9f5099')
-  }
 }
 function draw() {
   sky()
@@ -895,17 +772,13 @@ function draw() {
     return
   }
   g.save()
-  g.translate(-Math.round(cam), 0)
-  for (let b of blocks) if (b.x < cam + W && b.x + b.w >= cam) platform(b)
-  for (let s of stars) if (!s.got && Math.abs(s.x - cam - 480) < 520) shard(s.x, s.y)
-  const open = !boss?.hp && (!arena || arena.done)
-  if (arena?.active && !arena.done) {
-    const a = blocks.at(-1)
-    box(a.x, a.y - 300, 6, 300, '#68fff69e')
-    for (let i = 0; i < arena.waves.length; i++)
-      box(a.x + 315 + i * 43, a.y + 23, 32, 6, i < arena.round ? '#ffdc74' : '#7564b0')
-  }
+  backdrop()
+  for (const b of blocks) platform(b)
+  for (const s of room.stars) if (!s.got) shard(s.x, s.y)
+  drawDevices()
+  const open = room.opened
   let { x, y } = portal
+  y = Math.max(y, 186)
   glow(x, y - 46, 87, open ? '#6bffdf77' : '#ff457744')
   for (let i = 0; i < 3; i++) {
     g.strokeStyle = open ? '#68ffdf' : '#ff5087'
@@ -914,7 +787,7 @@ function draw() {
     g.ellipse(x, y - 46, 23 + 5 * Math.sin(clock * 4 + i), 45 - i * 5, 0, 0, 7)
     g.stroke()
   }
-  if (!arena?.active || open) label(open ? 'ВЫХОД' : 'ЗАКРЫТО', x, y - 104, 13, '#fff', 'center')
+  if (open) label('ВЫХОД', x, y - 32, 13, '#fff', 'center')
   if (!cache.got) {
     const { x, y } = cache
     glow(x, y, 38, '#37cdffac')
@@ -928,10 +801,21 @@ function draw() {
     if (boss.mark != null)
       for (const dx of [-105, 0, 105]) {
         const a = boss.mark + dx
-        box(a - 15, 65, 30, 357, '#ff436437')
+        box(a - 15, 98, 30, 357, '#ff436437')
         label('!', a, 410, 24, '#fff', 'center')
       }
     let { x, y } = boss
+    if (bossShielded(boss)) {
+      g.save()
+      g.strokeStyle = '#7feaff'
+      g.lineWidth = 5
+      g.setLineDash([13, 6])
+      g.lineDashOffset = clock * 38
+      g.beginPath()
+      g.arc(x, y, 63, 0, Math.PI * 2)
+      g.stroke()
+      g.restore()
+    }
     glow(x, y, 100, '#ff297b99')
     const light = ['#ff609c', '#7bfaff', '#ff9f51'][boss.rank]
     if (boss.rank === 1) {
@@ -1009,35 +893,9 @@ function draw() {
   for (let z of particles) box(z.x, z.y, 4, 4, z.color)
   g.restore()
   if (flash > 0) box(0, 0, W, H, '#ff226622')
-  box(16, 14, 316, 46, '#090c26de')
-  label(String(level + 1).padStart(2, '0') + '   ' + levels[level][0], 30, 44, 18)
-  label('♥'.repeat(p.hp), 314, 45, 23, '#ff779d', 'right')
-  box(348, 14, 115, 46, '#090c26de')
-  shard(370, 37)
-  label(stars.filter((s) => s.got).length + ' / ' + stars.length, 394, 44, 19)
-  box(480, 14, 320, 46, '#090c26de')
-  label(gear[save.weapon].name, 493, 35, 16, gear[save.weapon].color)
-  label('♦ ' + save.wallet, 614, 35, 16, '#ffda74', 'right')
-  label(
-    p.cool ? 'Рывок ' + p.cool.toFixed(1) : '» Рывок',
-    786,
-    35,
-    16,
-    p.cool ? '#afb4d8' : '#70ffeb',
-    'right',
-  )
-  box(493, 45, 292, 5, '#423659')
-  box(493, 45, 292 * clamp(p.x / portal.x, 0, 1), 6, levels[level][4])
-  if (arena && !arena.done && p.x > blocks.at(-1).x - 290) arenaHud()
-  else if (boss?.hp && p.x > boss.base - 725) {
-    box(280, 75, 400, 13, '#210d29')
-    box(280, 75, (400 * boss.hp) / boss.max, 13, '#fc467f')
-    label(guardians[boss.rank].toUpperCase(), 263, 87, 14, '#fff', 'right')
-  } else if (noticeTime > 0) {
-    let w = Math.max(240, notice.length * 9.7 + 40)
-    box(480 - w / 2, 74, w, 35, '#0c0927dc')
-    label(notice, 480, 97, 17, '#fff', 'center')
-  }
+  g.globalAlpha = p.y < 144 ? 0.36 : 1
+  roomHud()
+  g.globalAlpha = 1
 }
 let last = performance.now(),
   acc = 0
